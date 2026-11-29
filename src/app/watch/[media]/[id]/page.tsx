@@ -26,7 +26,7 @@ export default async function WatchTrailerPage({ params }: PageProps) {
   return (
     <main className="trailer-page">
       <Link className="player-back show" href={back}>
-        {title.title}
+        {title.title} · Official trailer
       </Link>
       {title.trailer ? (
         <iframe

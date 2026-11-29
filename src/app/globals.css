@@ -333,6 +333,26 @@ img { display: block; max-width: 100%; }
 }
 .site-footer p { margin: 0; }
 .tmdb-credit { color: #b7b7c2; }
+.imdb-link { color: var(--accent); font-weight: 650; }
+.watch-block { margin-top: 28px; }
+.watch-groups { display: flex; flex-direction: column; gap: 16px; }
+.watch-group h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
+.offer-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.offer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 999px;
+  background: #1c1c22;
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+}
+.offer img, .offer-fallback { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #2a2a32; }
+.watch-empty, .watch-credit { color: var(--muted); font-size: 13px; }
+.watch-credit { margin: 12px 0 0; }
 .page-title-plain { margin: 0; font-size: 2rem; }
 .thumb-fallback { display: grid; place-items: center; width: 100%; height: 100%; background: #2a2a32; color: #aaa; font-size: 12px; padding: 8px; text-align: center; }
 .cast-block, .episodes { margin-top: 28px; }

@@ -1,4 +1,4 @@
-import type { Episode, Genre, MediaKind, Title, TitleDetails } from '@/types/title';
+import type { Episode, Genre, MediaKind, Title, TitleDetails, WatchOffer, WhereToWatch } from '@/types/title';
 
 const BASE = 'https://api.themoviedb.org/3';
 
@@ -154,13 +154,50 @@ function pickTrailer(videos?: { results?: Video[] }) {
   );
 }
 
+type Provider = { provider_id: number; provider_name: string; logo_path?: string | null };
+type CountryOffers = {
+  link?: string;
+  flatrate?: Provider[];
+  free?: Provider[];
+  ads?: Provider[];
+  rent?: Provider[];
+  buy?: Provider[];
+};
+
 type MoviePayload = ListItem & {
   runtime?: number;
   genres?: Genre[];
   credits?: { cast?: Credit[] };
   videos?: { results?: Video[] };
   recommendations?: { results?: ListItem[] };
+  external_ids?: { imdb_id?: string | null };
+  'watch/providers'?: { results?: Record<string, CountryOffers> };
 };
+
+const WATCH_REGION = 'NZ';
+
+function mapOffers(list?: Provider[]): WatchOffer[] {
+  const seen = new Set<number>();
+  const offers: WatchOffer[] = [];
+  for (const item of list ?? []) {
+    if (seen.has(item.provider_id)) continue;
+    seen.add(item.provider_id);
+    offers.push({ id: item.provider_id, name: item.provider_name, logo: tmdbImage(item.logo_path, 'w185') });
+  }
+  return offers;
+}
+
+function mapWhereToWatch(payload?: { results?: Record<string, CountryOffers> }): WhereToWatch {
+  const country = payload?.results?.[WATCH_REGION];
+  return {
+    region: WATCH_REGION,
+    link: country?.link ?? null,
+    stream: mapOffers(country?.flatrate),
+    free: mapOffers([...(country?.free ?? []), ...(country?.ads ?? [])]),
+    rent: mapOffers(country?.rent),
+    buy: mapOffers(country?.buy),
+  };
+}
 
 type SeriesPayload = MoviePayload & {
   episode_run_time?: number[];
@@ -181,6 +218,8 @@ function mapDetails(item: SeriesPayload, media: MediaKind, extras: Partial<Title
       photo: tmdbImage(person.profile_path, 'w185'),
     })),
     trailer: pickTrailer(item.videos),
+    imdbId: item.external_ids?.imdb_id || null,
+    whereToWatch: mapWhereToWatch(item['watch/providers']),
     recommendations: withPosters((item.recommendations?.results ?? []).slice(0, 12).map((entry) => mapItem(entry, media))),
     ...extras,
   };
@@ -188,7 +227,7 @@ function mapDetails(item: SeriesPayload, media: MediaKind, extras: Partial<Title
 
 export async function getMovieDetails(id: number) {
   try {
-    const data = await tmdb<MoviePayload>(`/movie/${id}`, { append_to_response: 'credits,videos,recommendations' });
+    const data = await tmdb<MoviePayload>(`/movie/${id}`, { append_to_response: 'credits,videos,recommendations,external_ids,watch/providers' });
     return mapDetails(data, 'movie');
   } catch (error) {
     if (error instanceof TmdbError && error.status === 404) return null;
@@ -198,7 +237,7 @@ export async function getMovieDetails(id: number) {
 
 export async function getSeriesDetails(id: number) {
   try {
-    const data = await tmdb<SeriesPayload>(`/tv/${id}`, { append_to_response: 'credits,videos,recommendations' });
+    const data = await tmdb<SeriesPayload>(`/tv/${id}`, { append_to_response: 'credits,videos,recommendations,external_ids,watch/providers' });
     return mapDetails(data, 'tv', {
       runtime: data.episode_run_time?.[0] ?? null,
       seasons: data.number_of_seasons,

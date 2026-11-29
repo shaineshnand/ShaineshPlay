@@ -6,6 +6,7 @@ import { loadTmdb } from '@/components/loadTmdb';
 import { MovieRow } from '@/components/MovieRow';
 import { TmdbSetup } from '@/components/TmdbSetup';
 import { WatchlistButton } from '@/components/WatchlistButton';
+import { WhereToWatch } from '@/components/WhereToWatch';
 import { getSeason, getSeriesDetails } from '@/lib/tmdb';
 
 type PageProps = { params: Promise<{ id: string }>; searchParams: Promise<{ season?: string }> };
@@ -42,7 +43,17 @@ export default async function SeriesDetailPage({ params, searchParams }: PagePro
             {series.episodesCount ? ` · ${series.episodesCount} episodes` : ''}
           </p>
           <h1>{series.title}</h1>
-          <p className="feature-facts">{series.genres.map((genre) => genre.name).join(' · ')}</p>
+          <p className="feature-facts">
+            {series.genres.map((genre) => genre.name).join(' · ')}
+            {series.imdbId ? (
+              <>
+                {' · '}
+                <a className="imdb-link" href={`https://www.imdb.com/title/${series.imdbId}/`} target="_blank" rel="noreferrer">
+                  IMDb
+                </a>
+              </>
+            ) : null}
+          </p>
           <p className="feature-text">{series.overview}</p>
           <WatchlistButton id={series.id} />
         </div>
@@ -52,6 +63,7 @@ export default async function SeriesDetailPage({ params, searchParams }: PagePro
           </Link>
         )}
       </article>
+      <WhereToWatch watch={series.whereToWatch} imdbId={series.imdbId} />
       {series.cast.length > 0 && (
         <section className="cast-block">
           <h2>Cast</h2>

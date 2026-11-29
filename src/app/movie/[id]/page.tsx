@@ -6,6 +6,7 @@ import { loadTmdb } from '@/components/loadTmdb';
 import { MovieRow } from '@/components/MovieRow';
 import { TmdbSetup } from '@/components/TmdbSetup';
 import { WatchlistButton } from '@/components/WatchlistButton';
+import { WhereToWatch } from '@/components/WhereToWatch';
 import { getMovieDetails } from '@/lib/tmdb';
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -37,7 +38,17 @@ export default async function MovieDetailPage({ params }: PageProps) {
             {movie.runtime ? ` · ${movie.runtime}m` : ''}
           </p>
           <h1>{movie.title}</h1>
-          <p className="feature-facts">{movie.genres.map((genre) => genre.name).join(' · ')}</p>
+          <p className="feature-facts">
+            {movie.genres.map((genre) => genre.name).join(' · ')}
+            {movie.imdbId ? (
+              <>
+                {' · '}
+                <a className="imdb-link" href={`https://www.imdb.com/title/${movie.imdbId}/`} target="_blank" rel="noreferrer">
+                  IMDb
+                </a>
+              </>
+            ) : null}
+          </p>
           <p className="feature-text">{movie.overview}</p>
           <WatchlistButton id={movie.id} />
         </div>
@@ -47,6 +58,7 @@ export default async function MovieDetailPage({ params }: PageProps) {
           </Link>
         )}
       </article>
+      <WhereToWatch watch={movie.whereToWatch} imdbId={movie.imdbId} />
       {movie.cast.length > 0 && (
         <section className="cast-block">
           <h2>Cast</h2>
